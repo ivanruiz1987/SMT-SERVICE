@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SMT Service – Consumibles & Tecnología Industrial</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0d12;
+      --bg2: #0e1219;
+      --surface: #141920;
+      --border: #1e2633;
+      --accent: #00c8ff;
+      --accent2: #ff6b35;
+      --text: #e8edf5;
+      --muted: #6b7a90;
+      --card: #111720;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5vw;
+      height: 64px;
+      background: rgba(10,13,18,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.7rem;
+      letter-spacing: 0.06em;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .logo span { color: var(--accent); }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2rem;
+    }
+
+    nav ul a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+
+    nav ul a:hover { color: var(--accent); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 100px 5vw 60px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,200,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,200,255,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+      mask-image: radial-gradient(ellipse 70% 60% at 60% 50%, black, transparent);
+    }
+
+    .hero-glow {
+      position: absolute;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,200,255,0.12) 0%, transparent 70%);
+      right: -100px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .hero-glow2 {
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,107,53,0.08) 0%, transparent 70%);
+      left: 10%;
+      bottom: 10%;
+      pointer-events: none;
+    }
+
+    .hero-content { position: relative; max-width: 680px; }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0,200,255,0.08);
+      border: 1px solid rgba(0,200,255,0.2);
+      border-radius: 2px;
+      padding: 4px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .hero-tag::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 6px var(--accent);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%,100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3.5rem, 8vw, 7rem);
+      line-height: 0.95;
+      letter-spacing: 0.02em;
+      margin-bottom: 1.5rem;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+
+    h1 .accent { color: var(--accent); }
+    h1 .accent2 { color: var(--accent2); }
+
+    .hero-desc {
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 500px;
+      margin-bottom: 2.5rem;
+      animation: fadeUp 0.6s 0.2s ease both;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      animation: fadeUp 0.6s 0.3s ease both;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #000;
+      padding: 12px 28px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-radius: 2px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,200,255,0.3);
+    }
+
+    .btn-outline {
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 28px;
+      font-weight: 500;
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-radius: 2px;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── SECTIONS ── */
+    section {
+      padding: 90px 5vw;
+    }
+
+    .section-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--accent);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 0.6rem;
+    }
+
+    h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      letter-spacing: 0.03em;
+      line-height: 1;
+      margin-bottom: 1rem;
+    }
+
+    .section-lead {
+      color: var(--muted);
+      max-width: 520px;
+      margin-bottom: 3rem;
+      font-size: 1rem;
+    }
+
+    /* ── STATS BAR ── */
+    .stats-bar {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 30px 5vw;
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 2rem;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2.6rem;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 4px;
+    }
+
+    /* ── PRODUCTS ── */
+    #productos { background: var(--bg2); }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5px;
+      background: var(--border);
+      border: 1.5px solid var(--border);
+    }
+
+    .product-card {
+      background: var(--card);
+      padding: 2.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.3s;
+    }
+
+    .product-card:hover { background: #161e2b; }
+
+    .product-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 3px; height: 0;
+      background: var(--accent);
+      transition: height 0.4s ease;
+    }
+
+    .product-card:hover::before { height: 100%; }
+
+    .product-card.orange::before { background: var(--accent2); }
+
+    .card-icon {
+      font-size: 2rem;
+      margin-bottom: 1.2rem;
+      display: block;
+    }
+
+    .card-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.5rem;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.6rem;
+    }
+
+    .card-desc {
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.7;
+    }
+
+    /* ── BRANDS ── */
+    #marcas { background: var(--bg); }
+
+    .brands-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      margin-top: 2rem;
+    }
+
+    .brand-cell {
+      background: var(--card);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      transition: background 0.25s;
+      cursor: default;
+    }
+
+    .brand-cell:hover { background: #151d2a; }
+
+    .brand-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      transition: color 0.25s;
+    }
+
+    .brand-cell:hover .brand-name { color: var(--accent); }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    /* ── IT PRODUCTS ── */
+    #it { background: var(--bg2); }
+
+    .it-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1rem;
+    }
+
+    .it-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2rem 1.5rem;
+      transition: border-color 0.25s, transform 0.25s;
+    }
+
+    .it-card:hover {
+      border-color: rgba(255,107,53,0.5);
+      transform: translateY(-4px);
+    }
+
+    .it-icon { font-size: 2.2rem; margin-bottom: 1rem; }
+
+    .it-title {
+      font-weight: 600;
+      font-size: 1.05rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .it-desc { font-size: 0.88rem; color: var(--muted); }
+
+    /* ── CABLEADO ── */
+    #cableado {
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    #cableado::before {
+      content: '';
+      position: absolute;
+      right: -200px; top: -200px;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,200,255,0.06) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .cable-features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .cable-feature {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+
+    .cable-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-top: 6px;
+      flex-shrink: 0;
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .cable-feature-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .cable-feature-desc { font-size: 0.88rem; color: var(--muted); }
+
+    /* ── CONTACT ── */
+    #contacto {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      margin-top: 2.5rem;
+    }
+
+    .contact-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .contact-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+    }
+
+    .contact-avatar {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #0099cc);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      color: #000;
+      margin-bottom: 1.2rem;
+    }
+
+    .contact-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: 0.04em;
+      margin-bottom: 1.2rem;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 0.8rem;
+      font-size: 0.92rem;
+    }
+
+    .contact-item a {
+      color: var(--text);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .contact-item a:hover { color: var(--accent); }
+
+    .ci-icon {
+      width: 32px; height: 32px;
+      background: rgba(0,200,255,0.08);
+      border: 1px solid rgba(0,200,255,0.15);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      padding: 30px 5vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.06em;
+      color: var(--text);
+    }
+
+    .footer-logo span { color: var(--accent); }
+
+    .footer-copy {
+      font-size: 0.78rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      width: 40px; height: 2px;
+      background: var(--accent);
+      margin-bottom: 2rem;
+    }
+
+    .divider.orange { background: var(--accent2); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      nav ul { display: none; }
+      h1 { font-size: 3.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="logo">
+<img src="img/logo.png" alt="SMT Service" style="height:40px;">
+    <ul>
+      <li><a href="#productos">Productos</a></li>
+      <li><a href="#marcas">Marcas</a></li>
+      <li><a href="#it">IT</a></li>
+      <li><a href="#cableado">Cableado</a></li>
+      <li><a href="#contacto">Contacto</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="inicio">
+    <div class="hero-grid"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-glow2"></div>
+    <div class="hero-content">
+      <div class="hero-tag">Consumibles · IT · Infraestructura</div>
+      <h1>SMT<br/><span class="accent">Service</span><br/><span class="accent2">.</span></h1>
+      <p class="hero-desc">
+        Proveedor especializado de consumibles para líneas SMT, equipos IT y servicios de infraestructura de red para la industria manufacturera.
+      </p>
+      <div class="hero-btns">
+        <a href="#productos" class="btn-primary">Ver Productos</a>
+        <a href="#contacto" class="btn-outline">Contactar</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-num">6+</div>
+      <div class="stat-label">Marcas líderes</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">3</div>
+      <div class="stat-label">Líneas de negocio</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">SMT</div>
+      <div class="stat-label">Especialización</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">IT</div>
+      <div class="stat-label">Soluciones tech</div>
+    </div>
+  </div>
+
+  <!-- PRODUCTOS SMT -->
+  <section id="productos">
+    <div class="section-label">// 01 — Consumibles</div>
+    <h2>Equipos & Consumibles <br/>SMT</h2>
+    <div class="divider"></div>
+    <p class="section-lead">Suministro de consumibles especializados para líneas de ensamble SMT, compatibles con las principales marcas del mercado.</p>
+
+    <div class="products-grid">
+      <div class="product-card">
+        <span class="card-icon">⬆⬇</span>
+        <div class="card-title">Máquinas Loader / Unloader</div>
+        <p class="card-desc">Consumibles y refacciones para equipos de carga y descarga de tarjetas en líneas SMT. Compatibilidad garantizada con los principales fabricantes del sector.</p>
+      </div>
+      <div class="product-card orange">
+        <span class="card-icon">🔁</span>
+        <div class="card-title">Board Handling – Manejo en Línea</div>
+        <p class="card-desc">Consumibles para equipos de manejo de tarjetas en línea (SMT Board Handling). Bandas, guías, sensores y partes de desgaste para mantener tu línea en operación continua.</p>
+      </div>
+      <div class="product-card">
+        <span class="card-icon">⚙️</span>
+        <div class="card-title">Refacciones & Partes</div>
+        <p class="card-desc">Partes de recambio, kits de mantenimiento preventivo y componentes de desgaste para garantizar la disponibilidad máxima de tus equipos.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARCAS -->
+  <section id="marcas">
+    <div class="section-label">// 02 — Fabricantes</div>
+    <h2>Marcas <span style="color:var(--accent)">Compatibles</span></h2>
+    <div class="divider"></div>
+    <p class="section-lead">Trabajamos con consumibles y refacciones compatibles con las marcas líderes en equipos SMT a nivel mundial.</p>
+
+    <div class="brands-grid">
+      <div class="brand-cell">
+        <div class="brand-name">FUJI</div>
+        <div class="brand-sub">SMT Equipment</div>
+      </div>
+      <div class="brand-cell">
+        <div class="brand-name">PANASONIC</div>
+        <div class="brand-sub">Industrial Solutions</div>
+      </div>
+      <div class="brand-cell">
+        <div class="brand-name">JUKI</div>
+        <div class="brand-sub">Automation Systems</div>
+      </div>
+      <div class="brand-cell">
+        <div class="brand-name">YAMAHA</div>
+        <div class="brand-sub">Robotics / SMT</div>
+      </div>
+      <div class="brand-cell">
+        <div class="brand-name">HANWHA</div>
+        <div class="brand-sub">Samsung SMT</div>
+      </div>
+      <div class="brand-cell">
+        <div class="brand-name">HITACHI</div>
+        <div class="brand-sub">Industrial Equipment</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- IT -->
+  <section id="it">
+    <div class="section-label">// 03 — Tecnología</div>
+    <h2>Productos <span style="color:var(--accent2)">IT</span></h2>
+    <div class="divider orange"></div>
+    <p class="section-lead">Soluciones tecnológicas para equipar tu planta, oficina o área de producción con hardware confiable y de alto desempeño.</p>
+
+    <div class="it-grid">
+      <div class="it-card">
+        <div class="it-icon">💻</div>
+        <div class="it-title">Computadoras</div>
+        <p class="it-desc">Equipos de cómputo para uso industrial, administrativo y de producción. Desktops, laptops y estaciones de trabajo.</p>
+      </div>
+      <div class="it-card">
+        <div class="it-icon">🖥</div>
+        <div class="it-title">Monitores</div>
+        <p class="it-desc">Pantallas de distintos tamaños y resoluciones para entornos industriales, salas de control y oficinas.</p>
+      </div>
+      <div class="it-card">
+        <div class="it-icon">📡</div>
+        <div class="it-title">Access Points</div>
+        <p class="it-desc">Puntos de acceso inalámbrico para cobertura Wi-Fi en planta, almacén y espacios corporativos. Alta disponibilidad y seguridad.</p>
+      </div>
+      <div class="it-card">
+        <div class="it-icon">🖨</div>
+        <div class="it-title">Accesorios IT</div>
+        <p class="it-desc">Periféricos, accesorios y consumibles IT para el equipamiento completo de tu infraestructura tecnológica.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CABLEADO -->
+  <section id="cableado">
+    <div class="section-label">// 04 — Infraestructura</div>
+    <h2>Cableado <br/>Estructurado</h2>
+    <div class="divider"></div>
+    <p class="section-lead">Diseño, instalación y certificación de infraestructura de red. Soluciones de cableado estructurado para entornos industriales y corporativos.</p>
+
+    <div class="cable-features">
+      <div class="cable-feature">
+        <div class="cable-dot"></div>
+        <div>
+          <div class="cable-feature-title">Diseño de Red</div>
+          <p class="cable-feature-desc">Planeación y diseño de infraestructura de red según las necesidades y layout de tu planta o empresa.</p>
+        </div>
+      </div>
+      <div class="cable-feature">
+        <div class="cable-dot"></div>
+        <div>
+          <div class="cable-feature-title">Instalación Certificada</div>
+          <p class="cable-feature-desc">Instalación de cableado categoría Cat5e, Cat6 y Cat6A con certificación de puntos de red.</p>
+        </div>
+      </div>
+      <div class="cable-feature">
+        <div class="cable-dot"></div>
+        <div>
+          <div class="cable-feature-title">Patch Panels & Rack</div>
+          <p class="cable-feature-desc">Instalación de patch panels, gabinetes y cuartos de telecomunicaciones para una gestión ordenada.</p>
+        </div>
+      </div>
+      <div class="cable-feature">
+        <div class="cable-dot"></div>
+        <div>
+          <div class="cable-feature-title">Fibra Óptica</div>
+          <p class="cable-feature-desc">Tendido de fibra óptica para backbone de red y enlaces de larga distancia dentro de planta.</p>
+        </div>
+      </div>
+      <div class="cable-feature">
+        <div class="cable-dot"></div>
+        <div>
+          <div class="cable-feature-title">Wi-Fi Industrial</div>
+          <p class="cable-feature-desc">Diseño e instalación de redes inalámbricas para cobertura total en entornos industriales exigentes.</p>
+        </div>
+      </div>
+      <div class="cable-feature">
+        <div class="cable-dot"></div>
+        <div>
+          <div class="cable-feature-title">Mantenimiento</div>
+          <p class="cable-feature-desc">Servicio de mantenimiento preventivo y correctivo de la infraestructura de red instalada.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACTO -->
+  <section id="contacto">
+    <div class="section-label">// 05 — Contacto</div>
+    <h2>Habla con <span style="color:var(--accent)">Nosotros</span></h2>
+    <div class="divider"></div>
+    <p class="section-lead">¿Necesitas consumibles, equipo IT o un proyecto de infraestructura? Contáctanos directamente.</p>
+
+    <div class="contact-grid">
+      <div class="contact-card">
+        <div class="contact-avatar">RR</div>
+        <div class="contact-name">Rubén Ruiz</div>
+        <div class="contact-item">
+          <div class="ci-icon">📞</div>
+          <a href="tel:6141245007">614 124 5007</a>
+        </div>
+        <div class="contact-item">
+          <div class="ci-icon">✉️</div>
+          <a href="mailto:ruizsmt@hotmail.com">ruizsmt@hotmail.com</a>
+        </div>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-avatar" style="background: linear-gradient(135deg, var(--accent2), #cc4400);">IR</div>
+        <div class="contact-name">Iván Ruiz</div>
+        <div class="contact-item">
+          <div class="ci-icon">📞</div>
+          <a href="tel:6142221387">614 222 1387</a>
+        </div>
+        <div class="contact-item">
+          <div class="ci-icon">✉️</div>
+          <a href="mailto:jirr-1987@hotmail.com">jirr-1987@hotmail.com</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">SMT <span>Service</span></div>
+    <div class="footer-copy">© 2025 SMT Service — Consumibles · IT · Infraestructura</div>
+  </footer>
+
+</body>
+</html>
